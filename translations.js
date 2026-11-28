@@ -18,6 +18,7 @@ export const translations = [
 ['Phone interface with an animated folder concept','Концепт анимированной папки на экране телефона'],
 ['CV','Резюме'],['Portfolio projects','Проекты'],['T-Bank','Т-Банк'],['Yandex Lavka','Яндекс Лавка'],
 ['Social profiles','Социальные сети'],['Selected design work','Избранные работы'],
+['Coin tipping animation concept','Концепт анимации чаевых монетами'],
 ['Birthday notification concept','Концепт уведомления о дне рождения'],
 ['Birthday notification concept in a banking app','Концепт уведомления о дне рождения в банковском приложении'],
 ['Design 30 Club: illustrated app icons','Design 30 Club: иллюстрированные иконки приложений'],
