@@ -13,7 +13,7 @@ try {
 }
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist', { recursive: true });
-await cp('public', 'dist', { recursive: true });
+await cp('public', 'dist', { recursive: true, filter: path => !path.endsWith('-animated.webp') && (!path.endsWith('.mp4') || path.endsWith('-inline.mp4')) });
 await cp('CV/Kolysh Varvara Resume.pdf', 'dist/assets/cv/Kolysh-Varvara-Resume-eng.pdf');
 await cp('CV/Колыш Варвара Резюме.docx.pdf', 'dist/assets/cv/Kolysh-Varvara-Resume-ru.pdf');
 for (const file of ['index.html', 'styles.css', 'app.js', 'sound-effects.js', 'icon-interactions.js', 'page-reveal.js', 'i18n.js', 'translations.js']) await cp(file, `dist/${file}`);

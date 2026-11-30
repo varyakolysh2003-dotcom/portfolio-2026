@@ -30,8 +30,8 @@ try {
   }
   // Encrypt every media file served by the old API, including unused originals.
   for (const name of (await readdir(`${root}/media`)).sort()) {
-    if (!/^(profile|main|quizi)(Desktop|Mobile)-\d+-\d+\.(png|svg)$/.test(name)) continue;
-    media[name] = { file: await encrypt(await readFile(`${root}/media/${name}`)), type: name.endsWith('.svg') ? 'image/svg+xml' : 'image/png' };
+    if (!/^(profile|main|quizi)(Desktop|Mobile)-\d+-\d+(?:-vector)?\.webp$/.test(name)) continue;
+    media[name] = { file: await encrypt(await readFile(`${root}/media/${name}`)), type: 'image/webp' };
   }
   // Public portfolio showreel assets remain public; all old protected URLs must resolve.
   for (const match of (main + quizi).matchAll(/\/api\/tbank\/media\/([^"'\s]+)/g)) {

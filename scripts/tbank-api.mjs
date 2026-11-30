@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { extname, resolve } from 'node:path';
 import { createHmac, scrypt as derive, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { tbankTranslations } from './tbank-translations.mjs';
@@ -42,8 +42,8 @@ export async function tbankApi(req,res,pathname) {
     if(!authorized) {json(401,{error:'Password required'});return;}
     if(req.method!=='GET') {json(405,{error:'Method not allowed'});return;}
     let file,type;
-    const media=pathname.match(/^\/api\/tbank\/media\/((?:profile|main)(?:Desktop|Mobile)-\d-\d\.(?:png|svg))$/);
-    if(media) {file=resolve(privateRoot,'media',media[1]);type=media[1].endsWith('.svg')?'image/svg+xml':'image/png';}
+    const media=pathname.match(/^\/api\/tbank\/media\/((?:profile|main|quizi)(?:Desktop|Mobile)-\d+-\d+(?:-vector)?\.(?:webp|png|svg))$/);
+    if(media) {file=resolve(privateRoot,'media',media[1]);type={'.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png'}[extname(media[1])];}
     else if(pathname==='/api/tbank/copy') {file=resolve(privateRoot,'copy.json');type='application/json';}
     else if(pathname==='/api/tbank/cases/main') {file=resolve(privateRoot,'main.html');type='text/html; charset=utf-8';}
     else {json(404,{error:'Not found'});return;}

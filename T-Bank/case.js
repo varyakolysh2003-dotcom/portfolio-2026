@@ -92,17 +92,13 @@ function selectTab(tab) {
   if(name!=='profile' && !panel.children.length) {
     const content=document.createElement('template');
     content.innerHTML=unlockedCase[name];
-    for(const element of content.content.querySelectorAll('[src],[srcset],[poster]')) {
-      for(const attribute of ['src','srcset','poster']) {
+    for(const element of content.content.querySelectorAll('[src],[srcset]')) {
+      for(const attribute of ['src','srcset']) {
         const value=element.getAttribute(attribute);
         if (!value) continue;
         element.dataset[attribute]=value;
         element.removeAttribute(attribute);
       }
-    }
-    for(const video of content.content.querySelectorAll('video')) {
-      video.autoplay=false;
-      video.preload='none';
     }
     panel.replaceChildren(content.content);
     mediaLoaders.set(name, setupLazyMedia(panel, unlockedCase.mediaUrl));

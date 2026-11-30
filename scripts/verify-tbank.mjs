@@ -55,7 +55,7 @@ try {
    if(!path.startsWith(base+'/') || path.includes('/api/')){res.writeHead(404).end();return;}
    const name=path.slice(base.length+1)+(path.endsWith('/')?'index.html':'');
    const data=await readFile(join(temp,'dist',name));
-   const type={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.mp4':'video/mp4','.png':'image/png','.ttf':'font/ttf'}[extname(name)];
+   const type={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.mp4':'video/mp4','.webp':'image/webp','.png':'image/png','.ttf':'font/ttf'}[extname(name)];
    res.writeHead(200,{'Content-Type':type || 'application/octet-stream'}).end(data);
   } catch {res.writeHead(404).end();}
  });
@@ -119,7 +119,7 @@ try {
   await fresh.locator('#case-password').fill(password);
   await fresh.locator('#case-password').press('Enter');
   await fresh.locator('.bank-tabs').waitFor({state:'visible'});
-  for (const media of await fresh.locator('[data-review], [data-desktop="profileDesktop-9-1.png"]').all()) {
+  for (const media of await fresh.locator('[data-review], [data-desktop="profileDesktop-9-1.webp"]').all()) {
    await media.scrollIntoViewIfNeeded();
    await fresh.waitForFunction(el=>el.classList.contains('spoiler--open') && !el.hasAttribute('aria-busy') && getComputedStyle(el.querySelector('.blur-block')).visibility==='hidden',await media.elementHandle());
    assert.equal(await media.locator('img').evaluate(image=>image.complete && image.naturalWidth>0),true);
@@ -136,7 +136,7 @@ try {
  await writeFile(contentPath,originalEnvelope);
  // Content authentication must finish while media responses are deliberately held.
  const requestStart=requests.length;
- const windowReviewFile=await page.evaluate(()=>window.testMediaFiles['profileDesktop-7-1.png'].file);
+ const windowReviewFile=await page.evaluate(()=>window.testMediaFiles['profileDesktop-7-1.webp'].file);
  const held=[];
  let failedReview=false;
  let releaseMedia;
@@ -181,16 +181,16 @@ try {
  await page.waitForFunction(()=>document.querySelector('#main-cases .bank-media.spoiler--open'));
  const requestedMain=requests.slice(beforeMain).filter(url=>mainFiles.some(file=>url.endsWith('/encrypted/'+file)));
  assert.ok(requestedMain.length>0 && requestedMain.length<mainFiles.length);
- assert.equal(await page.locator('video').getAttribute('src'),null);
+ assert.equal(requests.some(url=>url.endsWith('birthday-original-inline.mp4')),false);
  await loadVisibleMedia('#main-cases');
- assert.equal(await page.locator('video').getAttribute('src'),null);
- assert.equal(await page.locator('video').evaluate(video=>video.paused),true);
+ assert.equal(requests.some(url=>url.endsWith('birthday-original-inline.mp4')),false);
+ assert.ok(await page.locator('video').evaluate(video=>video.paused));
  await page.emulateMedia({reducedMotion:'no-preference'});
  await page.locator('video').scrollIntoViewIfNeeded();
- await page.waitForFunction(()=>document.querySelector('video')?.readyState>=2);
+ await page.waitForFunction(()=>document.querySelector('video')?.currentTime>0);
  assert.ok((await page.locator('.bank-intro').innerText()).replace(/\s+/g,' ').includes(copy.main.result.replace(/\s+/g,' ')));
  await page.getByRole('tab',{name:'Main 8.4',exact:true}).press('ArrowLeft');assert.equal(await page.locator('#profile-cases').isVisible(),true);
- assert.equal(await page.locator('video').evaluate(video=>video.paused),true);
+ assert.ok(await page.locator('video').evaluate(video=>video.paused));
  const mediaRequests=requests.slice(requestStart).filter(url=>/encrypted\/\d+\.json$/.test(url) && !url.endsWith('/'+manifest.content));
  assert.equal(new Set(mediaRequests).size,mediaRequests.length-1); // One retry for the injected 503.
  assert.equal((await page.context().cookies()).some(c=>c.name==='tbank_session'),false);
@@ -260,7 +260,7 @@ try {
  await page.getByRole('tab',{name:'Quizi',exact:true}).press('Home');
  assert.equal(await page.locator('#profile-cases').isVisible(),true);
  assert.deepEqual(errors,[]);
- const report={lazyApi:apiChecks,unlockWithMediaBlocked:true,mainDeferred:true,viewportOnly:true,noRepeatedMediaRequests:true,firstSubmitReviewReveal:true,transientMediaRecovery:true,reducedMotion:true,hiddenVideoPaused:true,customDomainRoot:true,noBackendRequests:true,buildWithoutPrivateFilesOrPassword:true,missingBundleRejected:true,wrongPasswordRejected:true,tamperedCiphertextRejected:true,profileAndMainTabs:true,imagesDecoded:true,videoLoaded:true,reloadLocks:true,russianTranslations:true,responsiveWidths:[1200,375,320,768,1024],plaintextScanPassed:true,errors};
+ const report={lazyApi:apiChecks,unlockWithMediaBlocked:true,mainDeferred:true,viewportOnly:true,noRepeatedMediaRequests:true,firstSubmitReviewReveal:true,transientMediaRecovery:true,reducedMotion:true,hiddenAnimationStopped:true,customDomainRoot:true,noBackendRequests:true,buildWithoutPrivateFilesOrPassword:true,missingBundleRejected:true,wrongPasswordRejected:true,tamperedCiphertextRejected:true,profileAndMainTabs:true,imagesDecoded:true,animationLoaded:true,reloadLocks:true,russianTranslations:true,responsiveWidths:[1200,375,320,768,1024],plaintextScanPassed:true,errors};
  await writeFile('verification/tbank-checks.json',JSON.stringify(report,null,2)+'\n');console.log(report);
  if(process.env.TBANK_VERIFY_HOLD)await new Promise(resolve=>setTimeout(resolve,45000));
 } finally {await browser?.close();if(server)await new Promise(resolve=>server.close(resolve));await rm(temp,{recursive:true,force:true});}

@@ -40,7 +40,7 @@ try {
   const first = await newPage({ viewport:{ width:1200,height:900 } });
   assert.equal(await count(first), 0);
   const cursor = await first.locator('body').evaluate(el => getComputedStyle(el).cursor);
-  assert.match(cursor, /item-[1-5]\.png/);
+  assert.match(cursor, /item-[1-5]\.webp/);
   await finish(first, 1);
   await first.locator('.cart-button').click();
   assert.equal(await count(first), 1);

@@ -1,6 +1,6 @@
 import { addTranslations, setupLanguage } from '/i18n.js';
 import { translations } from './content.js';
-import { setupContainerReveal, setupVideoLoading } from '/page-reveal.js';
+import { setupContainerReveal, setupVideoPlayback } from '/page-reveal.js';
 import { setupSoundEffects } from '/sound-effects.js';
 
 addTranslations(translations);
@@ -38,5 +38,5 @@ for (const media of document.querySelectorAll('.plata-media')) {
   resize.observe(media);
 }
 setupLanguage();
-setupVideoLoading([...document.querySelectorAll('.plata-atm-video')]);
+setupVideoPlayback([...document.querySelectorAll('.plata-atm-video')]);
 setupContainerReveal(document.querySelectorAll('.plata-media'));

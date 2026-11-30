@@ -9,7 +9,7 @@ export function setupReaderInteraction(cart) {
   const choices = [1,2,3,4,5].filter(value => value !== previous);
   const variant = choices[Math.floor(Math.random() * choices.length)];
   try { sessionStorage.setItem('lavka-last-cursor', String(variant)); } catch { /* Optional preference. */ }
-  page.style.setProperty('--lavka-cursor', `url("/assets/yandex-lavka/cursors/item-${variant}.png") 16 16, auto`);
+  page.style.setProperty('--lavka-cursor', `url("/assets/yandex-lavka/cursors/item-${variant}.webp") 16 16, auto`);
   page.classList.add('lavka-cursor');
 
   const footer = cart.closest('.case-end');

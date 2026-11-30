@@ -1,10 +1,11 @@
-import { setupPageReveal } from '../page-reveal.js';
+import { setupPageReveal, setupVideoPlayback } from '../page-reveal.js';
 
 // Only a visible container in the active tab may request encrypted media.
 export function setupLazyMedia(root, mediaUrl) {
   const motion = matchMedia('(prefers-reduced-motion:reduce)');
   const mobile = matchMedia('(max-width:963px)');
   const containers = [...root.querySelectorAll('.bank-media')];
+  setupVideoPlayback(root.querySelectorAll('video[data-src]'));
   const pending = new Map();
   const rerun = new Set();
   let disposed = false;
@@ -14,7 +15,7 @@ export function setupLazyMedia(root, mediaUrl) {
     : Promise.resolve(new URL(value, import.meta.url).href);
   function visible(el) {
     const rect = el.getBoundingClientRect();
-    return !el.closest('[hidden]') && rect.width > 0 && rect.bottom > 0 && rect.top < innerHeight;
+    return !document.hidden && !el.closest('[hidden]') && rect.width > 0 && rect.bottom > 0 && rect.top < innerHeight;
   }
   async function load(container) {
     if (disposed || !visible(container)) return;
@@ -33,24 +34,9 @@ export function setupLazyMedia(root, mediaUrl) {
           img.src = url;
           await img.decode();
           if (disposed) return;
+          if (img.src !== url) continue;
           img.dataset.loaded = value;
           setupPageReveal(container);
-        }
-        for (const video of container.querySelectorAll('video')) {
-          if (video.dataset.poster && !video.poster) {
-            const posterUrl = await resolve(video.dataset.poster);
-            if (disposed) return;
-            video.poster = posterUrl;
-          }
-          if (motion.matches || !visible(container)) { video.pause(); continue; }
-          if (!video.getAttribute('src') && video.dataset.src) {
-            const url = await resolve(video.dataset.src);
-            if (disposed) return;
-            if (motion.matches || !visible(container)) continue;
-            video.src = url;
-            video.preload = 'metadata';
-          }
-          video.play().catch(() => {});
         }
         if (disposed) return;
         container.classList.add('spoiler--open');
@@ -72,9 +58,6 @@ export function setupLazyMedia(root, mediaUrl) {
   function refresh() {
     if (disposed) return;
     for (const container of containers) {
-      for (const video of container.querySelectorAll('video')) {
-        if (motion.matches || !visible(container)) video.pause();
-      }
       if (visible(container)) void load(container);
     }
   }
@@ -91,6 +74,7 @@ export function setupLazyMedia(root, mediaUrl) {
   // Recheck on movement: threshold 0 need not fire again as the image enters.
   window.addEventListener('scroll', scheduleRefresh, { passive:true, capture:true });
   window.addEventListener('resize', scheduleRefresh);
+  document.addEventListener('visibilitychange', refresh);
   motion.addEventListener('change', refresh);
   mobile.addEventListener('change', refresh);
   refresh();
@@ -102,9 +86,9 @@ export function setupLazyMedia(root, mediaUrl) {
       cancelAnimationFrame(refreshFrame);
       window.removeEventListener('scroll', scheduleRefresh, true);
       window.removeEventListener('resize', scheduleRefresh);
+      document.removeEventListener('visibilitychange', refresh);
       motion.removeEventListener('change', refresh);
       mobile.removeEventListener('change', refresh);
-      containers.forEach(container => container.querySelectorAll('video').forEach(video => video.pause()));
     },
   };
 }

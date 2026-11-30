@@ -67,7 +67,7 @@ export function setupPageReveal(root = document) {
       try { await image.decode(); } catch { /* Show the browser fallback on failure. */ }
       // Case images can be fetched far ahead by native lazy loading. Keep
       // their fade for the moment they are actually visible to the reader.
-      if (!motion.matches && imageObserver && image.closest('.case-gallery, .bank-gallery, .plata-gallery')) {
+      if (!motion.matches && imageObserver && image.closest('.gallery, .case-gallery, .bank-gallery, .plata-gallery')) {
         const rect = image.getBoundingClientRect();
         if (!image.getClientRects().length || rect.top >= innerHeight || rect.bottom <= 0) {
           waiting.set(image, show);
@@ -85,45 +85,55 @@ export function setupPageReveal(root = document) {
   }
 }
 
-export function setupVideoLoading(videos) {
-  if (!videos.length) return;
-  const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
-    for (const entry of entries) if (entry.isIntersecting) load(entry.target);
-  }, { rootMargin:'200px 0px' }) : null;
-  function load(video) {
-    if (motion.matches || video.closest('[hidden]')) return;
-    observer?.unobserve(video);
-    if (!video.getAttribute('src') && video.dataset.src) {
-      video.src = video.dataset.src;
-      video.preload = 'metadata';
-    }
-    video.play().catch(() => {});
-  }
-  for (const video of videos) {
-    video.dataset.loadingReady='true';
-    const poster = document.createElement('img');
-    poster.className = `${video.className} video-poster`;
-    poster.alt = '';
-    poster.setAttribute('aria-hidden', 'true');
-    poster.src = video.poster;
-    video.parentElement.classList.add('media-host');
-    video.after(poster);
-    new MutationObserver(() => { poster.src = video.poster; }).observe(video, { attributes:true, attributeFilter:['poster'] });
-    const showVideo = () => poster.classList.add('video-poster-ready');
-    video.addEventListener('playing', () => {
-      if ('requestVideoFrameCallback' in video) video.requestVideoFrameCallback(showVideo);
-      else showVideo();
-    }, { once:true });
-    if (observer) observer.observe(video); else load(video);
-    const rect = video.getBoundingClientRect();
-    if (rect.top < innerHeight && rect.bottom > 0) load(video);
-  }
-  motion.addEventListener('change', () => {
-    for (const video of videos) {
-      if (motion.matches) video.pause();
-      else if (video.getAttribute('src')) load(video);
-      else if (observer) observer.observe(video);
-      else load(video);
+export function setupVideoPlayback(videos) {
+  const mobile = matchMedia('(max-width:963px)');
+  const updates = new Map();
+  const visible = new Set();
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) visible.add(entry.target);
+      else visible.delete(entry.target);
+      updates.get(entry.target)();
     }
   });
+
+  for (const video of videos) {
+    const desktopPoster = video.getAttribute('poster');
+    const cover = new Image();
+    cover.alt = '';
+    cover.className = video.className + ' video-poster';
+    cover.decoding = 'async';
+    cover.loading = 'lazy';
+    video.parentElement.classList.add('media-host');
+    video.after(cover);
+
+    const reveal = () => {
+      if (!motion.matches && !video.paused) cover.classList.add('video-poster-ready');
+    };
+    video.addEventListener('playing', () => {
+      if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(reveal);
+      else reveal();
+    });
+    function update() {
+      const poster = mobile.matches && video.dataset.mobilePoster || desktopPoster;
+      if (cover.getAttribute('src') !== poster) cover.src = poster;
+      if (video.getAttribute('poster') !== poster) video.poster = poster;
+      if (motion.matches) cover.classList.remove('video-poster-ready');
+      if (!visible.has(video) || document.hidden || motion.matches || video.closest('[hidden]')) {
+        video.pause();
+        return;
+      }
+      if (!video.hasAttribute('src')) video.src = video.dataset.src;
+      video.play().catch(() => {});
+    }
+    updates.set(video, update);
+    observer.observe(video);
+    update();
+  }
+  function refresh() {
+    for (const update of updates.values()) update();
+  }
+  mobile.addEventListener('change', refresh);
+  motion.addEventListener('change', refresh);
+  document.addEventListener('visibilitychange', refresh);
 }
