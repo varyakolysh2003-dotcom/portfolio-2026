@@ -610,3 +610,34 @@ figcaption {
 .linked-project { position:relative }
 .project-card-link { position:absolute;inset:0;z-index:2;border-radius:24px }
 .project-card-link:focus-visible { outline:2px solid currentColor;outline-offset:5px }
+
+.winter, .snowfall {
+  position:absolute;
+  inset:0 0 auto;
+  height:0;
+  pointer-events:none;
+  user-select:none;
+  z-index:100;
+}
+.winter svg { display:block;width:100%;height:32px }
+.bulb { filter:drop-shadow(0 1px 4px currentColor);animation:glimmer 3.5s ease-in-out infinite }
+@keyframes glimmer { 50% { opacity:.68 } }
+.snowfall { position:fixed;height:100%;overflow:hidden }
+.snowfall i {
+  position:absolute;
+  top:-8px;
+  background:#fff;
+  border-radius:50%;
+  box-shadow:0 0 2px 1px #93b6d780;
+  animation:snow-drift linear infinite;
+}
+@keyframes snow-drift {
+  50% { transform:translate(var(--drift),50vh) }
+  100% { transform:translate(0,calc(100vh + 16px)) }
+}
+@media(max-width:650px) { .snowfall i:nth-child(even) { display:none } }
+@media(prefers-reduced-motion:reduce), print {
+  .snowfall { display:none }
+  .bulb { animation:none }
+}
+@media print { .winter { display:none } }

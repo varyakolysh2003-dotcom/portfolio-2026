@@ -1,5 +1,6 @@
 import { setupLanguage } from '/i18n.js';
 import { setupSoundEffects } from './sound-effects.js';
+import '/assets/winter.js';
 import { setupPageReveal, setupVideoPlayback } from './page-reveal.js';
 import { setupIconInteractions } from './icon-interactions.js';
 
