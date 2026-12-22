@@ -1,4 +1,11 @@
 export const translations = [
+['Design 30 Club: Day 13 — Painting guide','Design 30 Club: День 13 — Гид по картинам'],
+['Design 30 Club: Day 21 — Bike Parking app concept','Design 30 Club: День 21 — Концепт приложения для велопарковки'],
+['Design 30 Club: Day 20 — Wishlist app concept','Design 30 Club: День 20 — Концепт приложения для списка желаний'],
+['Design 30 Club: Day 14 — Family sleep tracker','Design 30 Club: День 14 — Семейный трекер сна'],
+['Design 30 Club: Day 22 — Finding calm before an appointment app concept','Design 30 Club: День 22 — Концепт приложения для снятия тревоги перед приёмом'],
+['Design 30 Club: Day 11 — AI grocery list for guests','Design 30 Club: День 11 — Список покупок для гостей с помощью ИИ'],
+['Lucie AI assistant','ИИ-ассистент Lucie'],
 ['Well done, you made it to the end!', 'Молодец, ты долистал до конца!'],
 ['Varvara Kolysh — Product Designer. Selected product design work, interfaces and animation concepts.','Варвара Колыш — продуктовый дизайнер. Избранные проекты, интерфейсы и концепции анимации.'],
 ['A product design case study by Varvara Kolysh: shared carts, collaborative ordering and flexible payments in Yandex Lavka.','Кейс Варвары Колыш: общие корзины, совместные заказы и гибкая оплата в Яндекс Лавке.'],
