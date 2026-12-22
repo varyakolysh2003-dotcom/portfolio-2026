@@ -240,6 +240,7 @@ h1,h2 {
 }
 
 .gallery {
+  min-width:0;
   flex:0 0 600px;
   width:600px;
   padding:32px 0;
@@ -643,5 +644,6 @@ figcaption {
 @media print { .winter { display:none } }
 
 .club-study { display:flex;flex-direction:column;width:100%;gap:6px }
-.club-study img { display:block;width:100%;height:auto;border-radius:24px }
+.club-study img { display:block;width:100%;max-width:100%;height:auto;border-radius:24px }
+.lucie-concept > .video-poster { max-width:100%;height:auto }
 .club-study figcaption { line-height:18px }
