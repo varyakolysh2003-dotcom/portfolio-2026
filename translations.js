@@ -1,4 +1,5 @@
 export const translations = [
+['Design 30 Club: Day 24 — Sending money to a friend','Design 30 Club: День 24 — Перевод денег другу'],
 ['Design 30 Club: Day 13 — Painting guide','Design 30 Club: День 13 — Гид по картинам'],
 ['Design 30 Club: Day 21 — Bike Parking app concept','Design 30 Club: День 21 — Концепт приложения для велопарковки'],
 ['Design 30 Club: Day 20 — Wishlist app concept','Design 30 Club: День 20 — Концепт приложения для списка желаний'],

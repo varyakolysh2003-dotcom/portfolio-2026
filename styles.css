@@ -644,6 +644,6 @@ figcaption {
 @media print { .winter { display:none } }
 
 .club-study { display:flex;flex-direction:column;width:100%;gap:6px }
-.club-study img { display:block;width:100%;max-width:100%;height:auto;border-radius:24px }
+.club-study img, .club-study video { display:block;width:100%;max-width:100%;height:auto;border-radius:24px }
 .lucie-concept > .video-poster { max-width:100%;height:auto }
 .club-study figcaption { line-height:18px }
